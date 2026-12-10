@@ -11,6 +11,7 @@
 <title>PromptParcel — Context, neatly packed.</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='5' y='8' width='30' height='25' rx='5' fill='%238b7cff'/%3E%3Cpath d='M5 15h30M20 8v25' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -20,8 +21,8 @@
 <section class="workspace" aria-label="Prompt builder">
 <div class="workhead"><div><div class="sectionlabel">YOUR WORKSPACE</div><h2>Build a context bundle</h2></div><button id="clearAll" class="textbtn">Clear workspace</button></div>
 <div class="columns">
-<aside class="filespanel panel"><div class="panelhead"><div><h3>Source files</h3><span id="fileCount" class="muted small">0 files added</span></div><label class="button secondary smallbtn" for="fileInput">＋ Add files</label><input id="fileInput" type="file" multiple accept=".txt,.md,.markdown,.json,.csv,.js,.mjs,.cjs,.ts,.tsx,.jsx,.py,.html,.htm,.css,.scss,.sql,.xml,.yaml,.yml,.toml,.sh,.env.example,.log,.ini,.java,.c,.cpp,.h,.go,.rs,.php,.rb,.swift,.kt" hidden></div>
-<div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop files"><div class="dropicon">↥</div><strong>Drop files here</strong><span>or click to browse your device</span><small>Text and code files · 15 MB per file</small></div>
+<aside class="filespanel panel"><div class="panelhead"><div><h3>Source files</h3><span id="fileCount" class="muted small">0 files added</span></div><label class="button secondary smallbtn" for="fileInput">＋ Add files</label><input id="fileInput" type="file" multiple accept=".txt,.md,.markdown,.json,.csv,.js,.mjs,.cjs,.ts,.tsx,.jsx,.py,.html,.htm,.css,.scss,.sql,.xml,.yaml,.yml,.toml,.sh,.env.example,.log,.ini,.java,.c,.cpp,.h,.go,.rs,.php,.rb,.swift,.kt,.xlsx,.xls" hidden></div>
+<div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop files"><div class="dropicon">↥</div><strong>Drop files here</strong><span>or click to browse your device</span><small>Text, code and Excel files · 15 MB per file</small></div>
 <div id="fileList" class="filelist"><div class="emptyfiles">Your files will appear here.</div></div>
 <div class="privacyhint"><span>⌑</span> Files are read locally. They are not uploaded.</div></aside>
 <section class="editor panel"><div class="panelhead"><div><h3>Instructions</h3><span class="muted small">Tell the AI what to do with this context</span></div><span class="optional">OPTIONAL</span></div>
