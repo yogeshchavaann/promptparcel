@@ -2,7 +2,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const input=$('fileInput'),drop=$('dropzone'),list=$('fileList'),instructions=$('instructions'),preview=$('preview');
-const MAX_FILE=2*1024*1024,MAX_TOTAL=10*1024*1024,MAX_FILES=30;
+const MAX_FILE=5*1024*1024,MAX_TOTAL=10*1024*1024,MAX_FILES=30;
 const allowed=new Set('txt md markdown json csv js mjs cjs ts tsx jsx py html htm css scss sql xml yaml yml toml sh log ini java c cpp h go rs php rb swift kt'.split(' '));
 let files=[],toastTimer;
 const escapeHTML=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,7 +34,7 @@ async function addFiles(selected){
  for(const file of incoming){
   const e=ext(file.name);
   if(!allowed.has(e)){notify('Skipped unsupported file: '+file.name);continue}
-  if(file.size>MAX_FILE){notify(file.name+' exceeds the 2 MB per-file limit.');continue}
+  if(file.size>MAX_FILE){notify(file.name+' exceeds the 5 MB per-file limit.');continue}
   if(files.length>=MAX_FILES){notify('Workspace limit: 30 files.');break}
   if(files.some(x=>x.name===file.name)){notify('A file named '+file.name+' is already added.');continue}
   if(files.reduce((n,x)=>n+x.size,0)+file.size>MAX_TOTAL){notify('Workspace limit: 10 MB total.');break}
