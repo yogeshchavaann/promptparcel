@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const input=$('fileInput'),drop=$('dropzone'),list=$('fileList'),instructions=$('instructions'),preview=$('preview');
 const MAX_FILE=15*1024*1024,MAX_TOTAL=30*1024*1024,MAX_FILES=30;
 const allowed=new Set('txt md markdown json csv js mjs cjs ts tsx jsx py html htm css scss sql xml yaml yml toml sh log ini java c cpp h go rs php rb swift kt xlsx xls'.split(' '));
-let files=[],toastTimer;
+let files=[],toastTimer;\nconst excelWorker=new Worker('excel-worker.js');\nconst workerJobs=new Map();\nexcelWorker.addEventListener('message',event=>{const data=event.data,job=workerJobs.get(data.id);if(!job)return;workerJobs.delete(data.id);if(data.type==='error')job.reject(new Error(data.message));else job.resolve(data)});\nfunction workerRequest(payload,transfer=[]){return new Promise((resolve,reject)=>{workerJobs.set(payload.id,{resolve,reject});excelWorker.postMessage(payload,transfer)})}
 const escapeHTML=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bytes=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
 function notify(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
@@ -12,7 +12,7 @@ function ext(name){return name.includes('.')?name.split('.').pop().toLowerCase()
 function render(){
  list.innerHTML='';
  if(!files.length)list.innerHTML='<div class="emptyfiles">Your files will appear here.</div>';
- files.forEach((f,i)=>{const el=document.createElement('div');el.className='fileitem';el.innerHTML='<span class="filetype">'+escapeHTML(ext(f.name).slice(0,4).toUpperCase())+'</span><div class="filename"><strong title="'+escapeHTML(f.name)+'">'+escapeHTML(f.name)+'</strong><small>'+bytes(f.size)+'</small></div><button type="button" aria-label="Move '+escapeHTML(f.name)+' up" title="Move up" data-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" aria-label="Move '+escapeHTML(f.name)+' down" title="Move down" data-down="'+i+'" '+(i===files.length-1?'disabled':'')+'>↓</button><button type="button" aria-label="Remove '+escapeHTML(f.name)+'" title="Remove" data-remove="'+i+'">×</button>';list.append(el)});
+ files.forEach((f,i)=>{const el=document.createElement('div');el.className='fileitem';el.innerHTML='<span class="filetype">'+escapeHTML(ext(f.name).slice(0,4).toUpperCase())+'</span><div class="filename"><strong title="'+escapeHTML(f.name)+'">'+escapeHTML(f.name)+'</strong><small>'+bytes(f.size)+'</small></div><button type="button" aria-label="Move '+escapeHTML(f.name)+' up" title="Move up" data-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" aria-label="Move '+escapeHTML(f.name)+' down" title="Move down" data-down="'+i+'" '+(i===files.length-1?'disabled':'')+'>↓</button><button type="button" aria-label="Remove '+escapeHTML(f.name)+'" title="Remove" data-remove="'+i+'">×</button>'+(f.excel?'<div class="excelRange"><small>'+escapeHTML(f.sheetSummary||'Excel workbook')+'</small><label>Start row <input type="number" min="1" max="1048576" value="'+f.startRow+'" data-start="'+i+'"></label><label>Rows <input type="number" min="1" max="5000" value="'+f.rowCount+'" data-count="'+i+'"></label><button type="button" class="button secondary" data-extract="'+i+'">Load range</button><small>Up to 5,000 rows per extraction. Choose another range to continue.</small></div>':'');list.append(el)});
  $('fileCount').textContent=files.length+' file'+(files.length===1?'':'s')+' added';$('statFiles').textContent=files.length;
  const content=files.reduce((n,f)=>n+f.text.length,0),words=files.reduce((n,f)=>n+(f.text.trim()?f.text.trim().split(/\s+/).length:0),0);
  $('statWords').textContent=words.toLocaleString();$('statChars').textContent=content.toLocaleString();
@@ -29,18 +29,6 @@ function buildBundle(){
  parts.push('','---','','# END OF CONTEXT BUNDLE');return parts.join('\n');
 }
 function codeLang(e){return ({js:'javascript',mjs:'javascript',cjs:'javascript',ts:'typescript',tsx:'tsx',jsx:'jsx',py:'python',html:'html',htm:'html',css:'css',scss:'scss',json:'json',sql:'sql',sh:'bash',yml:'yaml',yaml:'yaml',md:'markdown',xml:'xml',csv:'csv'}[e]||'text')}
-async function readExcel(file){
- if(!window.XLSX){throw new Error('Excel support is still loading. Please refresh and try again.')}
- const data=await file.arrayBuffer();
- const workbook=XLSX.read(data,{type:'array',cellDates:true,sheetRows:10000});
- const sections=['EXCEL WORKBOOK: '+file.name,'Worksheets are listed separately. Values are exported as CSV text; formulas are not recalculated.'];
- workbook.SheetNames.forEach((sheetName,index)=>{
-  const sheet=workbook.Sheets[sheetName];
-  const csv=XLSX.utils.sheet_to_csv(sheet,{blankrows:false});
-  sections.push('','---','', 'WORKSHEET '+(index+1)+': '+sheetName,'',csv||'[This worksheet is empty.]');
- });
- return sections.join('\n');
-}
 async function addFiles(selected){
  const incoming=Array.from(selected);if(!incoming.length)return;
  for(const file of incoming){
@@ -63,7 +51,21 @@ input.addEventListener('change',e=>addFiles(e.target.files));
 ['dragenter','dragover'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('dragover')}));
 ['dragleave','drop'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove('dragover')}));
 drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
-list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let i=Number(b.dataset.remove??b.dataset.up??b.dataset.down);if(b.dataset.remove!==undefined)files.splice(i,1);else if(b.dataset.up!==undefined&&i>0)[files[i-1],files[i]]=[files[i],files[i-1]];else if(b.dataset.down!==undefined&&i<files.length-1)[files[i+1],files[i]]=[files[i],files[i+1]];render()});
+list.addEventListener('click',async e=>{
+ const extract=e.target.closest('[data-extract]');
+ if(extract){
+  const i=Number(extract.dataset.extract),f=files[i];if(!f||!f.excel)return;
+  const startInput=list.querySelector('[data-start="'+i+'"]'),countInput=list.querySelector('[data-count="'+i+'"]');
+  const startRow=Math.max(1,Math.floor(Number(startInput.value)||1)),rowCount=Math.max(1,Math.min(5000,Math.floor(Number(countInput.value)||1000)));
+  const maxRows=Math.max(1,...f.sheets.map(x=>x.rows));
+  if(startRow>maxRows){notify('Start row exceeds the workbook row count.');return}
+  extract.disabled=true;extract.textContent='Loading…';
+  try{const result=await workerRequest({type:'extract',id:f.excelId,startRow,rowCount});f.text=result.text;f.startRow=startRow;f.rowCount=rowCount;render();notify('Excel rows loaded into your bundle.')}
+  catch(error){notify(error.message)}
+  return;
+ }
+ const b=e.target.closest('button');if(!b)return;let i=Number(b.dataset.remove??b.dataset.up??b.dataset.down);if(b.dataset.remove!==undefined)files.splice(i,1);else if(b.dataset.up!==undefined&&i>0)[files[i-1],files[i]]=[files[i],files[i-1]];else if(b.dataset.down!==undefined&&i<files.length-1)[files[i+1],files[i]]=[files[i],files[i+1]];render()
+});
 instructions.addEventListener('input',render);
 $('clearAll').addEventListener('click',()=>{files=[];instructions.value='';render();notify('Workspace cleared.')});
 $('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(buildBundle());notify('Bundle copied to clipboard.')}catch{const ta=document.createElement('textarea');ta.value=buildBundle();document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();notify(ok?'Bundle copied.':'Copy failed. Please select the preview manually.')}});
