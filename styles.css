@@ -8,5 +8,5 @@
 .tokenBenefit{max-width:760px;margin:14px auto 0;padding:13px 16px;display:flex;align-items:flex-start;gap:8px;flex-direction:column;text-align:left;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--panel))}.tokenBenefit strong{font:600 13px 'Space Grotesk';color:var(--text)}.tokenBenefit span{font-size:11px;line-height:1.6;color:var(--muted)}
 
 /* Support link in the main navigation */
-nav .coffeeNav{color:#ffdd9b;font-weight:700}nav .coffeeNav:hover{color:#ffe9bf}
+nav .coffeeNav{color:#8a5a00;font-weight:700}nav .coffeeNav:hover{color:#624000}:root:not(.light) nav .coffeeNav{color:#ffdd9b}:root:not(.light) nav .coffeeNav:hover{color:#ffe9bf}
 @media(max-width:760px){nav a.coffeeNav{display:inline-flex;align-items:center;font-size:11px;white-space:nowrap}}
