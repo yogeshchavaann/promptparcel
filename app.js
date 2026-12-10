@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const input=$('fileInput'),drop=$('dropzone'),list=$('fileList'),instructions=$('instructions'),preview=$('preview');
 const MAX_FILE=15*1024*1024,MAX_TOTAL=30*1024*1024,MAX_FILES=30;
-const allowed=new Set('txt md markdown json csv js mjs cjs ts tsx jsx py html htm css scss sql xml yaml yml toml sh log ini java c cpp h go rs php rb swift kt'.split(' '));
+const allowed=new Set('txt md markdown json csv js mjs cjs ts tsx jsx py html htm css scss sql xml yaml yml toml sh log ini java c cpp h go rs php rb swift kt xlsx xls'.split(' '));
 let files=[],toastTimer;
 const escapeHTML=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bytes=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
@@ -29,6 +29,18 @@ function buildBundle(){
  parts.push('','---','','# END OF CONTEXT BUNDLE');return parts.join('\n');
 }
 function codeLang(e){return ({js:'javascript',mjs:'javascript',cjs:'javascript',ts:'typescript',tsx:'tsx',jsx:'jsx',py:'python',html:'html',htm:'html',css:'css',scss:'scss',json:'json',sql:'sql',sh:'bash',yml:'yaml',yaml:'yaml',md:'markdown',xml:'xml',csv:'csv'}[e]||'text')}
+async function readExcel(file){
+ if(!window.XLSX){throw new Error('Excel support is still loading. Please refresh and try again.')}
+ const data=await file.arrayBuffer();
+ const workbook=XLSX.read(data,{type:'array',cellDates:true,sheetRows:10000});
+ const sections=['EXCEL WORKBOOK: '+file.name,'Worksheets are listed separately. Values are exported as CSV text; formulas are not recalculated.'];
+ workbook.SheetNames.forEach((sheetName,index)=>{
+  const sheet=workbook.Sheets[sheetName];
+  const csv=XLSX.utils.sheet_to_csv(sheet,{blankrows:false});
+  sections.push('','---','', 'WORKSHEET '+(index+1)+': '+sheetName,'',csv||'[This worksheet is empty.]');
+ });
+ return sections.join('\n');
+}
 async function addFiles(selected){
  const incoming=Array.from(selected);if(!incoming.length)return;
  for(const file of incoming){
@@ -38,8 +50,11 @@ async function addFiles(selected){
   if(files.length>=MAX_FILES){notify('Workspace limit: 30 files.');break}
   if(files.some(x=>x.name===file.name)){notify('A file named '+file.name+' is already added.');continue}
   if(files.reduce((n,x)=>n+x.size,0)+file.size>MAX_TOTAL){notify('Workspace limit: 30 MB total.');break}
-  try{const text=await file.text();if(text.includes('\u0000')){notify('Skipped binary-looking file: '+file.name);continue}files.push({name:file.name,size:file.size,text})}
-  catch{notify('Could not read '+file.name)}
+  try{
+   const text=(e==='xlsx'||e==='xls')?await readExcel(file):await file.text();
+   if(text.includes('\u0000')){notify('Skipped binary-looking file: '+file.name);continue}
+   files.push({name:file.name,size:file.size,text});
+  }catch(error){notify(error.message||('Could not read '+file.name));}
  }
  render();input.value='';
 }
