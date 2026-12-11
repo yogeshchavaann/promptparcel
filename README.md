@@ -2,43 +2,35 @@
 
 **Turn your files into AI-ready knowledge.**
 
-A browser-based document converter that combines supported files into one clean Markdown or plain-text document. Core file contents are processed locally in the browser.
+A free, browser-only document compiler that combines supported files into one clean Markdown or plain-text document. File contents are processed locally; PromptParcel does not receive your documents.
 
-## Phase 1 features
-- Multiple file selection and drag-and-drop
-- PDF text extraction with page markers (selectable text only; no OCR)
-- Excel workbook extraction with worksheet names, row counts and selectable row ranges
-- CSV, TXT, Markdown and supported text/code file conversion
-- Faithful conversion or basic whitespace cleanup
-- Selectable Markdown (.md) or plain text (.txt) output
-- Preview, copy and download
-- File ordering, removal, dark/light themes
-- Approximate output word, character and token statistics
+## Phase 1 support
+- PDF: page-by-page selectable-text extraction, page markers, page-range selection, repeated short header/footer and page-number cleanup.
+- Excel: XLSX and XLS workbook extraction with worksheet names, Markdown tables and first-1,000-row previews. Larger sheets show a truncation notice.
+- CSV: parsed into Markdown tables or retained as CSV text in plain-text output.
+- TXT, Markdown, JSON, HTML and supported code/text files: UTF-8 decoding with Windows-1252 fallback.
+- Magic-byte checks for PDF, ZIP-based workbooks, legacy XLS and common image formats, with text validation for text-based formats.
+- Cleaning: Unicode NFKC normalisation, soft-hyphen/form-feed removal, whitespace cleanup and conservative paragraph reflow.
+- Quality warnings for suspiciously low readable-character ratios, replacement characters and pages with little selectable text.
+- Markdown or plain-text output, optional table of contents, PDF page markers, source previews, extraction report, copy and download.
 
-## Supported formats
-PDF, XLSX, XLS, CSV, TXT, MD, Markdown, JSON, JS, MJS, CJS, TS, TSX, JSX, PY, HTML, CSS, SCSS, SQL, XML, YAML, TOML, SH, LOG, INI, JAVA, C, CPP, GO, RS, PHP, RB, SWIFT and KT.
-
-## Current limits
-- 30 files per workspace
-- 15 MB per file
-- 30 MB total workspace
-- Excel initial extraction: first 1,000 rows per worksheet; additional extraction in chunks of up to 5,000 rows
-- PDF extraction requires selectable text; scanned-image OCR is not included
-- Token counts are rough estimates, not model-specific tokenizer results
+## Limits
+- 10 files per workspace; 50 MB per file; 500 pages per PDF.
+- Excel preview: first 1,000 rows per worksheet. Larger sheets show a clear truncation notice.
+- OCR is not included. Scanned PDFs and images need selectable text to extract reliably.
+- DOCX and PPTX are not supported in this phase.
+- Browser memory and device performance may constrain large workbooks and combined outputs.
 
 ## Run locally
-Open index.html in a modern browser. No build step or package installation is required. Internet access is needed to load PDF.js and SheetJS from their CDNs.
+Open index.html in a modern browser. No build step is required. Internet access is needed for PDF.js and SheetJS CDN libraries.
 
 ## Deploy
-Connect this repository to Cloudflare Pages and use the repository root as the build output directory. No build command is required.
+Connect the repository to Cloudflare Pages and use the repository root as the build output directory. No build command is required.
 
 ## Privacy
-Selected file contents are processed in browser memory and are not sent to a PromptParcel backend. The page loads Google Fonts, PDF.js from cdnjs and SheetJS from the official SheetJS CDN. Review privacy.html for details.
+Documents are processed in browser memory and are not uploaded to a PromptParcel backend. The app loads PDF.js and SheetJS from their CDNs. Clearing the workspace releases the app's references, but browser memory cannot be securely wiped on demand. See privacy.html.
 
-## Important notes
-- Markdown conversion alone does not guarantee token savings. The default cleanup normalises whitespace and extraction noise without semantic summarisation.
-- Always review output for completeness before relying on it or sharing it with an AI provider.
-- Large files may be constrained by available browser memory.
-
-## Status
-Phase 1 implementation. Validate with representative PDF, Excel, CSV, TXT and Markdown files in desktop and mobile browsers.
+## Important
+- Markdown conversion alone does not guarantee token savings. Savings come from removing redundant or unnecessary content, not changing the file extension.
+- PDF layouts, multi-column reading order, tables and mathematical notation may not extract perfectly. Always inspect output before relying on it or sending it to an AI provider.
+- Token counts are approximate (characters divided by four), not model-specific tokenizer results.
