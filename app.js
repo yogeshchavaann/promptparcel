@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id),input=$('fileInput'),drop=$('dropzone'),list=$('fileList'),preview=$('preview');
-const MAX_FILE=50*1024*1024,MAX_FILES=10,MAX_PDF_PAGES=500,allowedText=new Set('txt md markdown json csv js mjs cjs ts tsx jsx py html htm css scss sql xml yaml yml toml sh log ini java c cpp h go rs php rb swift kt'.split(' '));
+const MAX_FILE=100*1024*1024,MAX_FILES=10,MAX_PDF_PAGES=1000,allowedText=new Set('txt md markdown json csv js mjs cjs ts tsx jsx py html htm css scss sql xml yaml yml toml sh log ini java c cpp h go rs php rb swift kt'.split(' '));
 let files=[],toastTimer,inspectorView='combined',selectedSource=0,processing=false;
 const worker=new Worker('excel-worker.js'),jobs=new Map();
 worker.addEventListener('message',e=>{const d=e.data,j=jobs.get(d.id);if(!j)return;jobs.delete(d.id);d.type==='error'?j.reject(new Error(d.message)):j.resolve(d)});
