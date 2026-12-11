@@ -6,7 +6,7 @@ A free, browser-only document compiler that combines supported files into one cl
 
 ## Phase 1 support
 - PDF: page-by-page selectable-text extraction, page markers, page-range selection, repeated short header/footer and page-number cleanup.
-- Excel: XLSX and XLS workbook extraction with worksheet names, Markdown tables and first-1,000-row previews. Larger sheets show a truncation notice.
+- Excel: XLSX and XLS workbook extraction with worksheet names, Markdown tables and first-10,000-row previews. Larger sheets show a truncation notice.
 - CSV: parsed into Markdown tables or retained as CSV text in plain-text output.
 - TXT, Markdown, JSON, HTML and supported code/text files: UTF-8 decoding with Windows-1252 fallback.
 - Magic-byte checks for PDF, ZIP-based workbooks, legacy XLS and common image formats, with text validation for text-based formats.
@@ -15,8 +15,8 @@ A free, browser-only document compiler that combines supported files into one cl
 - Markdown or plain-text output, optional table of contents, PDF page markers, source previews, extraction report, copy and download.
 
 ## Limits
-- 10 files per workspace; 50 MB per file; 500 pages per PDF.
-- Excel preview: first 1,000 rows per worksheet. Larger sheets show a clear truncation notice.
+- 10 files per workspace; 100 MB per file; 1,000 pages per PDF.
+- Excel preview: first 10,000 rows per worksheet. Larger sheets show a clear truncation notice.
 - OCR is not included. Scanned PDFs and images need selectable text to extract reliably.
 - DOCX and PPTX are not supported in this phase.
 - Browser memory and device performance may constrain large workbooks and combined outputs.
