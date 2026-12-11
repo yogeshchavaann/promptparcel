@@ -32,3 +32,5 @@ nav .coffeeNav{color:#8a5a00;font-weight:700}nav .coffeeNav:hover{color:#624000}
 .searchResult:last-child{border-bottom:0}.searchResult:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .searchResult strong{font-size:10px;color:var(--accent)}.searchResult span{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:540px){.inspectorTools{align-items:stretch;flex-direction:column;gap:6px}.sourceSelect{max-width:none;width:100%}.searchStatus{white-space:normal}}
+
+.pipelineOptions{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}.pipelineOptions label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}.pipelineOptions input{accent-color:var(--accent)}.fileitem .excelRange input{width:74px}
