@@ -34,5 +34,5 @@ $('cleanMode').addEventListener('change',()=>{$('modeHelp').textContent=$('clean
 $('clearAll').addEventListener('click',()=>{files=[];render();notify('Workspace cleared. Active file references released.')});
 $('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output());notify('Converted document copied.')}catch{notify('Copy failed. Please select the preview manually.')}});
 $('downloadBtn').addEventListener('click',()=>{const f=format(),blob=new Blob([output()],{type:f==='md'?'text/markdown;charset=utf-8':'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='promptparcel-combined.'+f;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Document downloaded as .'+f)});
-$('themeToggle').addEventListener('click',()=>{document.documentElement.classList.toggle('light');try{localStorage.setItem('pp-theme',document.documentElement.classList.contains('light')?'light':'dark')}catch{}});try{if(localStorage.getItem('pp-theme')==='light')document.documentElement.classList.add('light')}catch{}$('year').textContent=new Date().getFullYear();render();
+$('year').textContent=new Date().getFullYear();render();
 })();
